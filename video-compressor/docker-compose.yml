@@ -1,0 +1,9 @@
+services:
+  video-compressor:
+    container_name: video-compressor
+    build: .
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    volumes:
+      - /DATA/Media/Movies:/movies

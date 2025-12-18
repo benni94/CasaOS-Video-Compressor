@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Video Compressor</title>
+</head>
+
+<body>
+    <h2>🎬 Video Compressor</h2>
+    <form method="post">
+        <select name="file">
+            {% for f in files %}
+            <option value="{{f}}">{{f}}</option>
+            {% endfor %}
+        </select><br><br>
+
+        Zielgröße (GB): <input type="number" name="target" value="4"><br><br>
+
+        <label>
+            <input type="checkbox" name="delete"> Original nach Erfolg löschen
+        </label><br><br>
+
+        <button type="submit">Konvertieren</button>
+    </form>
+</body>
+
+</html>

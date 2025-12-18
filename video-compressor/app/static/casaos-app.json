@@ -1,0 +1,9 @@
+{
+    "name": "Video Compressor",
+    "icon": "https://cdn-icons-png.flaticon.com/512/2721/2721293.png",
+    "description": "Reduziert große Filme per FFmpeg",
+    "scheme": "http",
+    "host": "video-compressor",
+    "port": 5000,
+    "path": "/"
+}
