@@ -3,100 +3,496 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Video Compressor</title>
-    <!-- Bootstrap CSS -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Compressor - CasaOS</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <style>
-        body {
-            padding: 2rem;
-            background-color: #f8f9fa;
+        :root {
+            --primary-color: #0d6efd;
+            --success-color: #198754;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
         }
 
-        .container {
-            max-width: 700px;
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .main-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+            padding: 1.5rem;
+        }
+
+        .card-header h1 {
+            margin: 0;
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+
+        .hw-badge {
+            font-size: 0.85rem;
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+        }
+
+        .file-search {
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            padding: 0.75rem 1rem;
+            transition: all 0.3s;
+        }
+
+        .file-search:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+        }
+
+        .file-item {
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .file-item:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .file-item.selected {
+            border-color: var(--primary-color);
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+        }
+
+        .file-item .file-name {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 0.3rem;
+        }
+
+        .file-item .file-size {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .size-selector {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .size-btn {
+            flex: 1;
+            min-width: 80px;
+            padding: 0.75rem;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .size-btn:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        .size-btn.active {
+            border-color: var(--primary-color);
+            background: var(--primary-color);
+            color: white;
         }
 
         .progress {
-            height: 25px;
+            height: 35px;
+            border-radius: 10px;
+            background: #e9ecef;
+            overflow: hidden;
         }
 
-        .form-label {
+        .progress-bar {
             font-weight: 600;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: width 0.3s ease;
+        }
+
+        .status-card {
+            border-radius: 10px;
+            padding: 1rem;
+            margin-top: 1rem;
+            display: none;
+        }
+
+        .status-card.show {
+            display: block;
+        }
+
+        .btn-compress {
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 10px;
+            border: none;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transition: all 0.3s;
+        }
+
+        .btn-compress:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-compress:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .form-switch .form-check-input {
+            width: 3rem;
+            height: 1.5rem;
+            cursor: pointer;
+        }
+
+        .file-list-container {
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+        }
+
+        .file-list-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .file-list-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .file-list-container::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+
+        .file-list-container::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .stat-item {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-top: 0.3rem;
         }
     </style>
 </head>
 
 <body>
-    <div class="container">
-        <h1 class="mb-4">🎬 Video Compressor</h1>
-        <form id="compressForm" action="/compress" method="post">
-            <div class="mb-3">
-                <label for="file" class="form-label">Select a movie:</label>
-                <select name="file" id="file" class="form-select">
-                    {% for movie in movies %}
-                    <option value="{{ movie }}">{{ movie.split('/')[-1] }}</option>
-                    {% endfor %}
-                </select>
+    <div class="main-container">
+        <div class="card">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h1><i class="bi bi-film"></i> Video Compressor</h1>
+                    {% if hw_accel %}
+                    <span class="badge bg-success hw-badge">
+                        <i class="bi bi-lightning-charge-fill"></i> HW Accel: {{ hw_accel }}
+                    </span>
+                    {% else %}
+                    <span class="badge bg-warning hw-badge">
+                        <i class="bi bi-cpu"></i> CPU Only
+                    </span>
+                    {% endif %}
+                </div>
             </div>
+            <div class="card-body p-4">
+                {% if movies|length == 0 %}
+                <div class="alert alert-warning" role="alert">
+                    <i class="bi bi-exclamation-triangle"></i> No video files found in /media directory.
+                </div>
+                {% else %}
+                <div class="mb-4">
+                    <label class="form-label fw-bold"><i class="bi bi-search"></i> Search Files</label>
+                    <input type="text" id="fileSearch" class="form-control file-search"
+                        placeholder="Type to search videos...">
+                </div>
 
-            <div class="mb-3">
-                <label for="size" class="form-label">Target size (GB):</label>
-                <select name="size" id="size" class="form-select">
-                    {% for movie in movies %}
-                    {% for s in suggestions[movie] %}
-                    <option value="{{ s }}">{{ movie.split('/')[-1] }} → {{ s }} GB</option>
-                    {% endfor %}
-                    {% endfor %}
-                </select>
-            </div>
+                <div class="mb-4">
+                    <label class="form-label fw-bold"><i class="bi bi-collection-play"></i> Select Video ({{
+                        movies|length }} files)</label>
+                    <div class="file-list-container" id="fileList">
+                        {% for movie in movies %}
+                        <div class="file-item" data-path="{{ movie.path }}" data-name="{{ movie.name|lower }}">
+                            <div class="file-name"><i class="bi bi-file-earmark-play"></i> {{ movie.name }}</div>
+                            <div class="file-size"><i class="bi bi-hdd"></i> {{ movie.size }} GB</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
 
-            <div class="form-check mb-3">
-                <input type="checkbox" class="form-check-input" id="delete" name="delete">
-                <label class="form-check-label" for="delete">Delete original after compression</label>
-            </div>
+                <div class="mb-4" id="sizeSection" style="display: none;">
+                    <label class="form-label fw-bold"><i class="bi bi-arrows-angle-contract"></i> Target Size</label>
+                    <div class="size-selector" id="sizeSelector"></div>
+                </div>
 
-            <button type="submit" class="btn btn-primary">Compress</button>
-        </form>
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="deleteOriginal">
+                            <label class="form-check-label" for="deleteOriginal">
+                                <i class="bi bi-trash"></i> Delete original after compression
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="hwAccel" {% if hw_accel %}checked{%
+                                endif %}>
+                            <label class="form-check-label" for="hwAccel">
+                                <i class="bi bi-lightning-charge"></i> Use hardware acceleration
+                            </label>
+                        </div>
+                    </div>
+                </div>
 
-        <div class="mt-4">
-            <label class="form-label">Progress:</label>
-            <div class="progress">
-                <div id="progressBar" class="progress-bar" role="progressbar" style="width: 0%;">0%</div>
+                <div class="text-center mb-4">
+                    <button id="compressBtn" class="btn btn-compress" disabled>
+                        <i class="bi bi-play-circle"></i> Start Compression
+                    </button>
+                </div>
+
+                <div id="progressSection" class="status-card">
+                    <label class="form-label fw-bold"><i class="bi bi-hourglass-split"></i> Progress</label>
+                    <div class="progress">
+                        <div id="progressBar" class="progress-bar progress-bar-striped progress-bar-animated"
+                            role="progressbar" style="width: 0%;">0%</div>
+                    </div>
+                    <div id="statusText" class="mt-3 text-center"></div>
+                    <div id="statsGrid" class="stats-grid"></div>
+                </div>
+
+                <div id="errorSection" class="alert alert-danger status-card" role="alert"></div>
+                <div id="successSection" class="alert alert-success status-card" role="alert"></div>
+                {% endif %}
             </div>
         </div>
-        <div class="mt-2" id="statusText"></div>
     </div>
 
-    <!-- Bootstrap JS & dependencies -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-
-    <!-- Optional: Simple JS polling for progress -->
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
     <script>
-        const form = document.getElementById('compressForm');
+        const socket = io();
+        let selectedFile = null;
+        let selectedSize = null;
+        let currentJobId = null;
+        const moviesData = {{ movies| tojson }};
+
+        const fileItems = document.querySelectorAll('.file-item');
+        const sizeSection = document.getElementById('sizeSection');
+        const sizeSelector = document.getElementById('sizeSelector');
+        const compressBtn = document.getElementById('compressBtn');
+        const progressSection = document.getElementById('progressSection');
         const progressBar = document.getElementById('progressBar');
         const statusText = document.getElementById('statusText');
+        const statsGrid = document.getElementById('statsGrid');
+        const errorSection = document.getElementById('errorSection');
+        const successSection = document.getElementById('successSection');
+        const fileSearch = document.getElementById('fileSearch');
 
-        form.addEventListener('submit', function (e) {
-            e.preventDefault();
-            statusText.innerText = 'Compression started...';
-            progressBar.style.width = '0%';
-            progressBar.innerText = '0%';
-
-            const formData = new FormData(form);
-
-            fetch('/compress', {
-                method: 'POST',
-                body: formData
-            }).then(response => {
-                statusText.innerText = 'Compression started, check server logs for progress.';
-                progressBar.style.width = '100%';
-                progressBar.innerText = 'In Progress';
-            }).catch(err => {
-                statusText.innerText = 'Error starting compression.';
-                progressBar.style.width = '0%';
-                progressBar.innerText = '0%';
+        fileSearch.addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            fileItems.forEach(item => {
+                const fileName = item.dataset.name;
+                if (fileName.includes(searchTerm)) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
             });
         });
+
+        fileItems.forEach(item => {
+            item.addEventListener('click', () => {
+                fileItems.forEach(i => i.classList.remove('selected'));
+                item.classList.add('selected');
+                selectedFile = item.dataset.path;
+
+                const movie = moviesData.find(m => m.path === selectedFile);
+                if (movie) {
+                    sizeSelector.innerHTML = '';
+                    movie.suggestions.forEach(size => {
+                        const btn = document.createElement('div');
+                        btn.className = 'size-btn';
+                        btn.innerHTML = `<strong>${size} GB</strong>`;
+                        btn.addEventListener('click', () => {
+                            document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+                            btn.classList.add('active');
+                            selectedSize = size;
+                            updateCompressBtn();
+                        });
+                        sizeSelector.appendChild(btn);
+                    });
+
+                    if (movie.suggestions.length > 0) {
+                        sizeSelector.firstChild.click();
+                    }
+
+                    sizeSection.style.display = 'block';
+                }
+                updateCompressBtn();
+            });
+        });
+
+        function updateCompressBtn() {
+            compressBtn.disabled = !(selectedFile && selectedSize);
+        }
+
+        compressBtn.addEventListener('click', async () => {
+            if (!selectedFile || !selectedSize) return;
+
+            compressBtn.disabled = true;
+            progressSection.classList.add('show');
+            errorSection.classList.remove('show');
+            successSection.classList.remove('show');
+            progressBar.style.width = '0%';
+            progressBar.textContent = '0%';
+            statusText.innerHTML = '<i class="bi bi-gear-fill"></i> Initializing compression...';
+            statsGrid.innerHTML = '';
+
+            try {
+                const response = await fetch('/compress', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        file: selectedFile,
+                        size: selectedSize,
+                        delete: document.getElementById('deleteOriginal').checked,
+                        hw_accel: document.getElementById('hwAccel').checked
+                    })
+                });
+
+                const data = await response.json();
+                if (data.job_id) {
+                    currentJobId = data.job_id;
+                    statusText.innerHTML = '<i class="bi bi-hourglass-split"></i> Compression in progress...';
+                } else {
+                    throw new Error(data.error || 'Failed to start compression');
+                }
+            } catch (error) {
+                errorSection.textContent = 'Error: ' + error.message;
+                errorSection.classList.add('show');
+                progressSection.classList.remove('show');
+                compressBtn.disabled = false;
+            }
+        });
+
+        socket.on('compression_progress', (data) => {
+            if (data.job_id === currentJobId) {
+                progressBar.style.width = data.progress + '%';
+                progressBar.textContent = data.progress + '%';
+
+                const elapsed = Math.floor(data.time);
+                const total = Math.floor(data.duration);
+                const remaining = Math.max(0, total - elapsed);
+
+                statusText.innerHTML = `<i class="bi bi-clock"></i> Elapsed: ${formatTime(elapsed)} | Remaining: ~${formatTime(remaining)}`;
+            }
+        });
+
+        socket.on('compression_complete', (data) => {
+            if (data.job_id === currentJobId) {
+                progressBar.style.width = '100%';
+                progressBar.textContent = '100%';
+                progressBar.classList.remove('progress-bar-animated');
+
+                statsGrid.innerHTML = `
+                    <div class="stat-item">
+                        <div class="stat-value">${data.original_size.toFixed(2)}</div>
+                        <div class="stat-label">Original (GB)</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">${data.compressed_size.toFixed(2)}</div>
+                        <div class="stat-label">Compressed (GB)</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">${data.compression_ratio.toFixed(1)}%</div>
+                        <div class="stat-label">Space Saved</div>
+                    </div>
+                `;
+
+                successSection.innerHTML = `<i class="bi bi-check-circle"></i> <strong>Compression completed successfully!</strong><br><small>${data.output_file}</small>`;
+                successSection.classList.add('show');
+
+                setTimeout(() => {
+                    compressBtn.disabled = false;
+                    progressBar.classList.add('progress-bar-animated');
+                }, 2000);
+            }
+        });
+
+        socket.on('compression_error', (data) => {
+            if (data.job_id === currentJobId) {
+                errorSection.innerHTML = `<i class="bi bi-x-circle"></i> <strong>Compression failed:</strong><br>${data.error}`;
+                errorSection.classList.add('show');
+                progressSection.classList.remove('show');
+                compressBtn.disabled = false;
+            }
+        });
+
+        function formatTime(seconds) {
+            const h = Math.floor(seconds / 3600);
+            const m = Math.floor((seconds % 3600) / 60);
+            const s = Math.floor(seconds % 60);
+            if (h > 0) return `${h}h ${m}m ${s}s`;
+            if (m > 0) return `${m}m ${s}s`;
+            return `${s}s`;
+        }
     </script>
 </body>
 
