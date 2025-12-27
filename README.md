@@ -60,7 +60,7 @@ services:
     ports:
       - "5000:5000"
     volumes:
-      - /DATA/Media/Movies:/movies
+      - /mnt/extern/Entertainment
 ```
 
 Adjust the volume path to match your media directory.

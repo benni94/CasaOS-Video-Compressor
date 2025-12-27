@@ -1,27 +1,103 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
+    <meta charset="UTF-8">
     <title>Video Compressor</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            padding: 2rem;
+            background-color: #f8f9fa;
+        }
+
+        .container {
+            max-width: 700px;
+        }
+
+        .progress {
+            height: 25px;
+        }
+
+        .form-label {
+            font-weight: 600;
+        }
+    </style>
 </head>
 
 <body>
-    <h2>🎬 Video Compressor</h2>
-    <form method="post">
-        <select name="file">
-            {% for f in files %}
-            <option value="{{f}}">{{f}}</option>
-            {% endfor %}
-        </select><br><br>
+    <div class="container">
+        <h1 class="mb-4">🎬 Video Compressor</h1>
+        <form id="compressForm" action="/compress" method="post">
+            <div class="mb-3">
+                <label for="file" class="form-label">Select a movie:</label>
+                <select name="file" id="file" class="form-select">
+                    {% for movie in movies %}
+                    <option value="{{ movie }}">{{ movie.split('/')[-1] }}</option>
+                    {% endfor %}
+                </select>
+            </div>
 
-        Zielgröße (GB): <input type="number" name="target" value="4"><br><br>
+            <div class="mb-3">
+                <label for="size" class="form-label">Target size (GB):</label>
+                <select name="size" id="size" class="form-select">
+                    {% for movie in movies %}
+                    {% for s in suggestions[movie] %}
+                    <option value="{{ s }}">{{ movie.split('/')[-1] }} → {{ s }} GB</option>
+                    {% endfor %}
+                    {% endfor %}
+                </select>
+            </div>
 
-        <label>
-            <input type="checkbox" name="delete"> Original nach Erfolg löschen
-        </label><br><br>
+            <div class="form-check mb-3">
+                <input type="checkbox" class="form-check-input" id="delete" name="delete">
+                <label class="form-check-label" for="delete">Delete original after compression</label>
+            </div>
 
-        <button type="submit">Konvertieren</button>
-    </form>
+            <button type="submit" class="btn btn-primary">Compress</button>
+        </form>
+
+        <div class="mt-4">
+            <label class="form-label">Progress:</label>
+            <div class="progress">
+                <div id="progressBar" class="progress-bar" role="progressbar" style="width: 0%;">0%</div>
+            </div>
+        </div>
+        <div class="mt-2" id="statusText"></div>
+    </div>
+
+    <!-- Bootstrap JS & dependencies -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Optional: Simple JS polling for progress -->
+    <script>
+        const form = document.getElementById('compressForm');
+        const progressBar = document.getElementById('progressBar');
+        const statusText = document.getElementById('statusText');
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            statusText.innerText = 'Compression started...';
+            progressBar.style.width = '0%';
+            progressBar.innerText = '0%';
+
+            const formData = new FormData(form);
+
+            fetch('/compress', {
+                method: 'POST',
+                body: formData
+            }).then(response => {
+                statusText.innerText = 'Compression started, check server logs for progress.';
+                progressBar.style.width = '100%';
+                progressBar.innerText = 'In Progress';
+            }).catch(err => {
+                statusText.innerText = 'Error starting compression.';
+                progressBar.style.width = '0%';
+                progressBar.innerText = '0%';
+            });
+        });
+    </script>
 </body>
 
 </html>
